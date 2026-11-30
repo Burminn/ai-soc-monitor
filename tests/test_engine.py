@@ -65,13 +65,13 @@ def test_validate_mapping():
 def test_load_dataframe_encodings_and_json(tmp_path):
     p = tmp_path / "a.csv"
     p.write_bytes("użytkownik;akcja\nżółć;login\n".encode("cp1250"))
-    assert ingest.load_dataframe(str(p), "a.csv").iloc[0, 0] == "żółć"
+    assert ingest.load_dataframe(p.open("rb"), "a.csv").iloc[0, 0] == "żółć"
     j = tmp_path / "a.json"
     j.write_text('{"data": [{"u": "a", "t": 1}]}')
-    assert list(ingest.load_dataframe(str(j), "a.json").columns) == ["u", "t"]
+    assert list(ingest.load_dataframe(j.open("rb"), "a.json").columns) == ["u", "t"]
     n = tmp_path / "n.csv"
     n.write_text("1,2\n3,4\n")
-    assert all(isinstance(c, str) for c in ingest.load_dataframe(str(n), "n.csv").columns)
+    assert all(isinstance(c, str) for c in ingest.load_dataframe(n.open("rb"), "n.csv").columns)
 
 
 # ---------------------------------------------------------------------- db

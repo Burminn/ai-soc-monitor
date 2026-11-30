@@ -41,7 +41,8 @@ def ensure_dirs(drop_dir):
 def process_file(tenant_id, path, drop_dir):
     filename = os.path.basename(path)
     try:
-        df = ingest.load_dataframe(path, filename_hint=filename)
+        with open(path, "rb") as fh:
+            df = ingest.load_dataframe(fh, filename_hint=filename)
     except Exception as e:
         print(f"[BŁĄD WCZYTANIA] {filename}: {e}")
         shutil.move(path, os.path.join(drop_dir, "failed", filename))

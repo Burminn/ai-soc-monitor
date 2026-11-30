@@ -19,7 +19,6 @@ niż cicho zaimportować dane źle zmapowane i mieć błędne alerty.
 import io
 import ipaddress
 import json
-import os
 import re
 import warnings
 
@@ -287,19 +286,15 @@ def _decode(raw):
     return raw.decode("latin-1")
 
 
-def load_dataframe(file_storage_or_path, filename_hint=""):
-    """Wczytuje CSV lub JSON (lista obiektów / obiekt z listą pod dowolnym kluczem
-    najwyżej 1 poziom głęboko) do pandas.DataFrame. Rozpoznaje separator CSV oraz
-    kodowanie (UTF-8, w razie czego Windows-1250 — typowe dla polskich eksportów)."""
-    name = (filename_hint or getattr(file_storage_or_path, "filename", "")).lower()
+def load_dataframe(file_obj, filename_hint=""):
+    """Wczytuje CSV lub JSON z obiektu pliku (upload albo plik otwarty w trybie "rb")
+    do pandas.DataFrame. JSON: lista obiektów albo obiekt z listą pod dowolnym kluczem,
+    najwyżej 1 poziom głęboko. Rozpoznaje separator CSV oraz kodowanie (UTF-8,
+    w razie czego Windows-1250 — typowe dla polskich eksportów). Nie otwiera plików
+    po ścieżce: robi to wywołujący (kolektor), dzięki czemu funkcja nie zależy od ścieżek."""
+    name = (filename_hint or getattr(file_obj, "filename", "")).lower()
 
-    if hasattr(file_storage_or_path, "read"):
-        raw = file_storage_or_path.read()
-    else:
-        # Ścieżka pochodzi tylko z kolektora (katalog zrzutu ustawia administrator),
-        # nigdy od użytkownika; pliki z panelu trafiają tu jako obiekty plikowe.
-        with open(file_storage_or_path, "rb") as fh:
-            raw = fh.read()
+    raw = file_obj.read()
     text = _decode(raw)
 
     if name.endswith(".json"):
