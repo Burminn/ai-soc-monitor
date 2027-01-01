@@ -2,7 +2,7 @@
 Flask~=3.1
 Werkzeug~=3.1
 pandas~=3.1
-numpy~=2.5
+numpy~=2.6
 scikit-learn~=1.10
 scipy~=1.18
 reportlab~=5.1
